@@ -21,6 +21,35 @@ require_once __DIR__ . '/includes/header.php';
 
     <p>Här kan du se mina mål och drömmar.</p>
 
+        <h3>Lägg till ett nytt mål</h3>
+
+            <form method="POST" action="bucketlist.php">
+            <label for="name">Namn på mål:</label>
+            <input type="text"
+                    id="name"
+                    name="name"
+                    maxlength="100"
+                    required>
+
+            <label for="description">Beskrivning:</label>
+            <textarea
+            id="description"
+            name="description"
+            required>
+            </textarea>
+
+            <label for="priority">Prioritet:</label>
+            <select id="priority" name="priority" required>
+            <option value="1">Hög</option>
+            <option value="2">Medel</option>
+            <option value="3">Låg</option>
+            </select>
+
+            <button type="submit" name="add_item">
+            Lägg till mål
+            </button>
+            </form>
+
     <?php if (empty($items)): ?>
         <p>Din bucketlist är tom.</p>
     <?php else: ?>
