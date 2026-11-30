@@ -105,11 +105,7 @@ require_once __DIR__ . '/includes/header.php';
                     required>
 
             <label for="description">Beskrivning:</label>
-            <textarea
-            id="description"
-            name="description"
-            required>
-            </textarea>
+            <textarea id="description" name="description" required></textarea>
 
             <label for="priority">Prioritet:</label>
             <select id="priority" name="priority" required>
