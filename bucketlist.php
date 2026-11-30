@@ -10,6 +10,16 @@ $bucketlist = new Bucketlist($pdo);
 
 $errors = [];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_item'])) {
+    $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
+    if ($id !== false && $id !== null && $id > 0) {
+        $bucketlist->delete($id);
+        header('Location: bucketlist.php?deleted=1');
+        exit;
+    }
+    $errors[] ='Ogiltigt ID för radering.';
+}
+
 // Hantera formuläret
 if ($_SERVER['REQUEST_METHOD'] === 'POST'
     && isset($_POST['add_item'])) {
@@ -56,6 +66,7 @@ require_once __DIR__ . '/includes/header.php';
 <section>
     <h2>Min Bucketlist</h2>
 
+    <!-- Visa felmeddelanden -->
     <?php if (!empty($errors)): ?>
         <div class="error-messages" role="alert">
             <ul>
@@ -66,10 +77,18 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
+    <!-- Meddelanden när ett mål har lagts till -->
     <?php if (isset($_GET['added'])): ?>
         <p class="success-message">
             Målet har lagts till!
         </p>
+    <?php endif; ?>
+
+    <!-- Meddelanden när ett mål har raderats -->
+    <?php if (isset($_GET['deleted'])): ?>
+    <p class="success-message">
+        Målet har raderats!
+    </p>
     <?php endif; ?>
 
 
@@ -128,6 +147,14 @@ require_once __DIR__ . '/includes/header.php';
                         Tillagd:
                         <?= htmlspecialchars($item['created_at']) ?>
                     </p>
+
+                    <!-- Raderingsknappen -->
+                    <form method="POST" action="bucketlist.php">
+                    <input type="hidden" name="id" value="<?= (int) $item['id'] ?>"
+    >
+                    <button type="submit" name="delete_item">Radera</button>
+                    </form>
+
                 </li>
             <?php endforeach; ?>
         </ul>
