@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/classes/Database.php';
@@ -56,6 +55,23 @@ require_once __DIR__ . '/includes/header.php';
 
 <section>
     <h2>Min Bucketlist</h2>
+
+    <?php if (!empty($errors)): ?>
+        <div class="error-messages" role="alert">
+            <ul>
+                <?php foreach ($errors as $error): ?>
+                    <li><?= htmlspecialchars($error) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($_GET['added'])): ?>
+        <p class="success-message">
+            Målet har lagts till!
+        </p>
+    <?php endif; ?>
+
 
     <p>Här kan du se mina mål och drömmar.</p>
 
