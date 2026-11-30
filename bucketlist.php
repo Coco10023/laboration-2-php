@@ -1,20 +1,58 @@
+
 <?php
 
 require_once __DIR__ . '/classes/Database.php';
 require_once __DIR__ . '/classes/Bucketlist.php';
 
-// Skapa anslutningen
 $database = new Database();
 $pdo = $database->connect();
 
-// Skapa Bucketlist-objektet
 $bucketlist = new Bucketlist($pdo);
 
-// Hämta alla mål från databasen
+$errors = [];
+
+// Hantera formuläret
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['add_item'])) {
+
+    $name = trim($_POST['name'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $priority = filter_var(
+        $_POST['priority'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    // Validera inmatningen
+    if ($name === '') {
+        $errors[] = 'Du måste ange ett namn.';
+    } elseif (mb_strlen($name) > 100) {
+        $errors[] = 'Namnet får vara högst 100 tecken.';
+    }
+
+    if ($description === '') {
+        $errors[] = 'Du måste ange en beskrivning.';
+    }
+
+    if ($priority === false || $priority === null
+        || !in_array($priority, [1, 2, 3], true)) {
+        $errors[] = 'Du måste välja en giltig prioritet.';
+    }
+
+    // Spara om inga fel finns
+    if (empty($errors)) {
+        $bucketlist->add($name, $description, $priority);
+
+        header('Location: bucketlist.php?added=1');
+        exit;
+    }
+}
+
+// Hämta alla mål
 $items = $bucketlist->getAll();
 
 require_once __DIR__ . '/includes/header.php';
 ?>
+
 
 <section>
     <h2>Min Bucketlist</h2>
