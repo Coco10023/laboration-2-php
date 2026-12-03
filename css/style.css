@@ -1,3 +1,4 @@
+/* Grundläggande inställningar */
 
 * {
     box-sizing: border-box;
@@ -11,12 +12,16 @@ body {
     color: #222;
 }
 
+/* Sidhuvud */
+
 header {
     background-color: #1e293b;
     color: white;
     padding: 20px;
     text-align: center;
 }
+
+/* Navigationsmeny */
 
 nav ul {
     display: flex;
@@ -36,6 +41,8 @@ nav a:hover {
     text-decoration: underline;
 }
 
+/* Huvudinnehåll */
+
 main {
     max-width: 900px;
     margin: 30px auto;
@@ -44,11 +51,107 @@ main {
     border-radius: 8px;
 }
 
+/* Sidfot */
+
 footer {
     text-align: center;
     padding: 20px;
     color: #555;
 }
+
+/* Formulär */
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+label {
+    font-weight: bold;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 100px;
+}
+
+/* Knappar */
+
+button {
+    background-color: #2563eb;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Bucketlistans mål */
+
+.bucketlist-items {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+}
+
+.bucketlist-item {
+    padding: 20px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.bucketlist-item h3 {
+    margin-top: 0;
+    color: #1e293b;
+}
+
+/* Raderingsknapp */
+
+button.delete-button {
+    background-color: #dc2626;
+}
+
+button.delete-button:hover {
+    background-color: #b91c1c;
+}
+
+/* Felmeddelanden */
+
+.error-messages {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+/* Bekräftelsemeddelanden */
+
+.success-message {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+/* Responsiv design för mobil */
 
 @media (max-width: 600px) {
     main {
@@ -58,5 +161,21 @@ footer {
 
     nav ul {
         gap: 12px;
+    }
+
+    .bucketlist-item {
+        padding: 15px;
+    }
+
+    input,
+    textarea,
+    select {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    button.delete-button {
+        width: 100%;
+        align-self: stretch;
     }
 }

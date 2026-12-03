@@ -123,9 +123,9 @@ require_once __DIR__ . '/includes/header.php';
         <p>Din bucketlist är tom.</p>
     <?php else: ?>
 
-        <ul>
+        <ul class = "bucketlist-items">
             <?php foreach ($items as $item): ?>
-                <li>
+                <li class = "bucketlist-item">
                     <h3>
                         <?= htmlspecialchars($item['name']) ?>
                     </h3>
@@ -148,7 +148,9 @@ require_once __DIR__ . '/includes/header.php';
                     <form method="POST" action="bucketlist.php">
                     <input type="hidden" name="id" value="<?= (int) $item['id'] ?>"
     >
-                    <button type="submit" name="delete_item">Radera</button>
+                    <button type="submit" name="delete_item" class="delete-button">
+                        Radera
+                    </button>
                     </form>
 
                 </li>
