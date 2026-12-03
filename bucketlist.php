@@ -1,8 +1,12 @@
-<?php
+<?php 
+
+//Starta en session för CSRF-skydd
+session_start();
 
 require_once __DIR__ . '/classes/Database.php';
 require_once __DIR__ . '/classes/Bucketlist.php';
 
+// Skapa databasanslutning
 $database = new Database();
 $pdo = $database->connect();
 
@@ -10,55 +14,102 @@ $bucketlist = new Bucketlist($pdo);
 
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_item'])) {
-    $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
-    if ($id !== false && $id !== null && $id > 0) {
-        $bucketlist->delete($id);
-        header('Location: bucketlist.php?deleted=1');
-        exit;
-    }
-    $errors[] ='Ogiltigt ID för radering.';
+// Skapa CSRF-token om den inte redan finns
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Hantera formuläret
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
-    && isset($_POST['add_item'])) {
+// Standardvärden för formuläret 
+$name = '';
+$description = '';
+$priority = 1;
 
-    $name = trim($_POST['name'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $priority = filter_var(
-        $_POST['priority'] ?? null,
-        FILTER_VALIDATE_INT
-    );
+//Hantera POST - förfrågningar
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Validera inmatningen
-    if ($name === '') {
-        $errors[] = 'Du måste ange ett namn.';
-    } elseif (mb_strlen($name) > 100) {
-        $errors[] = 'Namnet får vara högst 100 tecken.';
+    //Kontrollera CSRF-token
+    $submittedToken = $_POST['csrf_token'] ?? '';
+    
+    if(
+        !is_string($submittedToken) ||
+        !hash_equals(
+            $_SESSION['csrf_token'],
+            $submittedToken
+    )
+    ){
+        http_response_code(403);
+        exit('Ogiltig säkerhetstoken. Ladda om sidan.');
     }
 
-    if ($description === '') {
-        $errors[] = 'Du måste ange en beskrivning.';
+     // Radera mål
+    if (isset($_POST['delete_item'])) {
+
+        $id = filter_var(
+            $_POST['id'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if ($id !== false && $id !== null && $id > 0) {
+            $bucketlist->delete($id);
+
+            header('Location: bucketlist.php?deleted=1');
+            exit;
+        }
+
+        $errors[] = 'Ogiltigt ID för radering.';
     }
 
-    if ($priority === false || $priority === null
-        || !in_array($priority, [1, 2, 3], true)) {
-        $errors[] = 'Du måste välja en giltig prioritet.';
-    }
+    // Lägg till nytt mål
+    elseif (isset($_POST['add_item'])) {
 
-    // Spara om inga fel finns
-    if (empty($errors)) {
-        $bucketlist->add($name, $description, $priority);
+        $name = trim($_POST['name'] ?? '');
+        $description = trim($_POST['description'] ?? '');
 
-        header('Location: bucketlist.php?added=1');
-        exit;
+        $priority = filter_var(
+            $_POST['priority'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        // Validera namn
+        if ($name === '') {
+            $errors[] = 'Du måste ange ett namn.';
+        } elseif (mb_strlen($name) > 100) {
+            $errors[] = 'Namnet får vara högst 100 tecken.';
+        }
+
+        // Validera beskrivning
+        if ($description === '') {
+            $errors[] = 'Du måste ange en beskrivning.';
+        }
+
+        // Validera prioritet
+        if (
+            $priority === false ||
+            $priority === null ||
+            !in_array($priority, [1, 2, 3], true)
+        ) {
+            $errors[] = 'Du måste välja en giltig prioritet.';
+        }
+
+        // Spara om inmatningen är giltig
+        if (empty($errors)) {
+
+            $bucketlist->add(
+                $name,
+                $description,
+                $priority
+            );
+
+            header('Location: bucketlist.php?added=1');
+            exit;
+        }
     }
 }
 
 // Hämta alla mål
 $items = $bucketlist->getAll();
 
+// Läs in sidhuvudet efter formulärhanteringen
 require_once __DIR__ . '/includes/header.php';
 ?>
 
