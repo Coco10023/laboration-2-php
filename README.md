@@ -10,7 +10,7 @@ Webbplatsen fungerar som en personlig Bucketlist där användaren kan lägga til
 
 ## Publicerad webbplats
 
-**Länk:** [Länk till webbplatsen kommer att läggas till efter publicering]
+**Länk:** https://studenter.miun.se/~frde2500/laboration-2-php/index.php
 
 ## Funktionalitet
 
