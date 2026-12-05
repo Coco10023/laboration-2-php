@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Validera namn
         if ($name === '') {
             $errors[] = 'Du måste ange ett namn.';
-        } elseif (mb_strlen($name) > 100) {
+        } elseif (preg_match_all('/./us', $name) > 100) {
             $errors[] = 'Namnet får vara högst 100 tecken.';
         }
 
