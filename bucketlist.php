@@ -44,10 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      // Radera mål
     if (isset($_POST['delete_item'])) {
 
-        $id = filter_var(
-            $_POST['id'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+        $rawId = $_POST['id'] ?? null;
+        $id = is_string($rawId)
+            ? filter_var($rawId, FILTER_VALIDATE_INT)
+            : false;
 
         if ($id !== false && $id !== null && $id > 0) {
             $bucketlist->delete($id);
@@ -62,13 +62,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Lägg till nytt mål
     elseif (isset($_POST['add_item'])) {
 
-        $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
 
-        $priority = filter_var(
-            $_POST['priority'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+    $name = $_POST['name'] ?? '';
+    $description = $_POST['description'] ?? '';
+
+    $name = is_string($name) ? trim($name) : '';
+    $description = is_string($description)
+     ? trim($description)
+        : '';
+
+
+        $rawPriority = $_POST['priority'] ?? null;
+
+        $priority = is_string($rawPriority)
+            ? filter_var($rawPriority, FILTER_VALIDATE_INT)
+            : false;
 
         // Validera namn
         if ($name === '') {
@@ -129,14 +137,14 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- Meddelanden när ett mål har lagts till -->
-    <?php if (isset($_GET['added'])): ?>
+    <?php if (($_GET['added'] ?? '') === '1'): ?>
         <p class="success-message">
             Målet har lagts till!
         </p>
     <?php endif; ?>
 
     <!-- Meddelanden när ett mål har raderats -->
-    <?php if (isset($_GET['deleted'])): ?>
+    <?php if (($_GET['deleted'] ?? '') === '1'): ?>
     <p class="success-message">
         Målet har raderats!
     </p>
@@ -161,17 +169,27 @@ require_once __DIR__ . '/includes/header.php';
                     id="name"
                     name="name"
                     maxlength="100"
+                     value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>"
                     required>
 
             <label for="description">Beskrivning:</label>
-            <textarea id="description" name="description" required></textarea>
+            <textarea id="description" name="description" 
+            required><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></textarea>
 
             <label for="priority">Prioritet:</label>
+
             <select id="priority" name="priority" required>
-            <option value="1">Hög</option>
-            <option value="2">Medel</option>
-            <option value="3">Låg</option>
+                <option value="1" <?= $priority === 1 ? 'selected' : '' ?>>
+                    Hög
+                </option>
+                <option value="2" <?= $priority === 2 ? 'selected' : '' ?>>
+                     Medel
+                </option>
+                <option value="3" <?= $priority === 3 ? 'selected' : '' ?>>
+                    Låg
+                </option>
             </select>
+
 
             <button type="submit" name="add_item">
             Lägg till mål
