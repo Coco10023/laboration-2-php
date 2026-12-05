@@ -6,3 +6,9 @@ CREATE TABLE bucketlist (
     priority INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE DATABASE IF NOT EXISTS bucketlist_db
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE bucketlist_db;
