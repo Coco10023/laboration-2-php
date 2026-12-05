@@ -22,7 +22,7 @@ if (empty($_SESSION['csrf_token'])) {
 // Standardvärden för formuläret 
 $name = '';
 $description = '';
-$priority = 1;
+$priority = null;
 
 //Hantera POST - förfrågningar
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -50,8 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             : false;
 
         if ($id !== false && $id !== null && $id > 0) {
+
             $bucketlist->delete($id);
 
+            // Omdirigera efter radering för att undvika
+            // att POST-förfrågan skickas igen vid omladdning
             header('Location: bucketlist.php?deleted=1');
             exit;
         }
@@ -63,13 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (isset($_POST['add_item'])) {
 
 
-    $name = $_POST['name'] ?? '';
-    $description = $_POST['description'] ?? '';
+        $name = $_POST['name'] ?? '';
+        $description = $_POST['description'] ?? '';
 
-    $name = is_string($name) ? trim($name) : '';
-    $description = is_string($description)
-     ? trim($description)
-        : '';
+        $name = is_string($name) ? trim($name) : '';
+        $description = is_string($description)
+            ? trim($description)
+            : '';
 
 
         $rawPriority = $_POST['priority'] ?? null;
@@ -108,6 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $priority
             );
 
+            // Omdirigera efter POST för att förhindra
+            // att samma mål läggs till igen vid omladdning
             header('Location: bucketlist.php?added=1');
             exit;
         }
@@ -179,6 +184,11 @@ require_once __DIR__ . '/includes/header.php';
             <label for="priority">Prioritet:</label>
 
             <select id="priority" name="priority" required>
+
+                <option value="" disabled <?= !in_array($priority, [1, 2, 3], true) ? 'selected' : '' ?>>
+                    Välj prioritet
+                </option>
+
                 <option value="1" <?= $priority === 1 ? 'selected' : '' ?>>
                     Hög
                 </option>

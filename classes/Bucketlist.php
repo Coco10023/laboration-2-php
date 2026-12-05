@@ -1,16 +1,30 @@
 <?php
 
+/**
+ * Klassen Bucketlist hanterar mål som lagras i MySQL-databasen.
+ * Den innehåller metoder för att hämta, lägga till och radera mål.
+ */
 class Bucketlist
 {
+    // Privat egenskap som lagrar databasanslutningen
     private PDO $db;
 
-    // Konstruktor som tar emot databasanslutningen
+    /**
+     * Konstruktor som tar emot en befintlig PDO-anslutning.
+     *
+     * @param PDO $db Databasanslutningen.
+     */
     public function __construct(PDO $db)
     {
         $this->db = $db;
     }
 
-    // Hämtar alla mål från databasen
+    /**
+     * Hämtar alla mål från databasen.
+     * Målen sorteras efter prioritet och skapelsedatum.
+     *
+     * @return array Lista med sparade mål.
+     */
     public function getAll(): array
     {
         $sql = "SELECT * FROM bucketlist
@@ -21,7 +35,15 @@ class Bucketlist
         return $stmt->fetchAll();
     }
 
-    // Lägger till ett nytt mål i databasen
+    /**
+     * Lägger till ett nytt mål i databasen.
+     * Prepared statements används för säker SQL-hantering.
+     *
+     * @param string $name Målets namn.
+     * @param string $description Målets beskrivning.
+     * @param int $priority Målets prioritet (1–3).
+     * @return bool Om SQL-kommandot lyckades.
+     */
     public function add(
         string $name,
         string $description,
@@ -40,7 +62,12 @@ class Bucketlist
         ]);
     }
 
-    // Raderar ett mål från databasen
+    /**
+     * Raderar ett mål från databasen baserat på dess ID.
+     *
+     * @param int $id Målets unika ID.
+     * @return bool Om SQL-kommandot lyckades.
+     */
     public function delete(int $id): bool
     {
         $sql = "DELETE FROM bucketlist WHERE id = :id";
